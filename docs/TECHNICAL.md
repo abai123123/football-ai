@@ -1,6 +1,6 @@
 # PitchLab — Technical Documentation
 
-Version 2.0 · branch `feature/real-data-3d`
+Authors: **Abay, Zakir** · Repository: https://github.com/abai123123/football-ai · Version 2.0 (branch `main`)
 
 Contents: 1. Architecture · 2. Database (ER diagram, schema, entities) ·
 3. API · 4. Frontend–backend interaction · 5. Database configuration ·
@@ -183,6 +183,8 @@ places 3D players at those coordinates.
 ## 6. Installation, dependencies, environment variables
 
 ```bash
+# 0. get the code
+git clone https://github.com/abai123123/football-ai.git && cd football-ai
 # 1. PostgreSQL (Postgres.app) and Ollama installed and running
 ollama pull qwen2.5:3b
 # 2. database

@@ -1,5 +1,7 @@
 # Test results
 
+PitchLab · Authors: **Abay, Zakir** · Repository: https://github.com/abai123123/football-ai
+
 Run: `.venv/bin/python -m pytest tests -v` — 2026-12-01 18:38, macOS, Python 3.9.6, PostgreSQL 19, pytest 8.3.4
 
 ```

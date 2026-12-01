@@ -1,5 +1,7 @@
 # PitchLab — 3D football analytics on real data
 
+**Authors:** Abay, Zakir · **Repository:** https://github.com/abai123123/football-ai
+
 A local web app that analyses **real matches of the FIFA World Cup 2022**
 (64 matches, 234 000 events) from **StatsBomb Open Data**:
 
@@ -198,6 +200,11 @@ From the freeze frame (positions of all players at the shot) in `analysis.py`:
 
 ## Setup (macOS)
 
+0. Get the code:
+   ```bash
+   git clone https://github.com/abai123123/football-ai.git
+   cd football-ai
+   ```
 1. Install [Postgres.app](https://postgresapp.com) and start it.
 2. Install [Ollama](https://ollama.com), then `ollama pull qwen2.5:3b`.
 3. Database and Python:

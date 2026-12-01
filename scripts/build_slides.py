@@ -119,7 +119,7 @@ def part(slide, n, label, dark=False):
 
 
 def footer(slide, dark=False):
-    text(slide, 0.6, 7.0, 6, 0.3, "PitchLab · FIFA World Cup 2022 · StatsBomb Open Data", size=10,
+    text(slide, 0.6, 7.0, 6, 0.3, "PitchLab · Abay & Zakir · github.com/abai123123/football-ai", size=10,
          color=RGBColor(0x8A, 0x97, 0xAB) if dark else MUTED, name="Footer")
 
 
@@ -425,11 +425,14 @@ notes(s, "Everything planned works and is tested. Main problems: penalty shoot-o
 # ------------------------------------------------------------------ 13 thanks
 s = new(dark=True)
 text(s, 0.8, 2.2, 11.7, 1.2, "Thank you", size=64, bold=True, font=HEAD, color=WHITE)
+text(s, 0.8, 1.5, 11.7, 0.6, "ABAY · ZAKIR", size=16, bold=True, color=GOLD)
 text(s, 0.8, 3.5, 11.7, 0.6, "Questions about the database, the backend or any file in the repository", size=22, color=NEON)
 text(s, 0.8, 4.6, 11.7, 1.2, ["Repository: https://github.com/abai123123/football-ai",
                               "Docs: README.md · docs/TECHNICAL.md · docs/TEST_RESULTS.md"], size=16,
      color=RGBColor(0x9F, 0xB3, 0xC8))
 notes(s, "Thank you. We are ready for questions; we can open any file of the repository.")
 
+prs.core_properties.author = "Abay, Zakir"
+prs.core_properties.title = "PitchLab — Defense slides"
 prs.save(OUT)
 print(OUT)

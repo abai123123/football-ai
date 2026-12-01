@@ -144,6 +144,7 @@ for _ in range(5):
 doc.add_paragraph("PitchLab", style="Title").alignment = WD_ALIGN_PARAGRAPH.CENTER
 p("3D football analytics on real match data", size=16, color=TEAL, align=WD_ALIGN_PARAGRAPH.CENTER)
 p("Project report", size=13, align=WD_ALIGN_PARAGRAPH.CENTER)
+p("Abay · Zakir", size=13, bold_prefix=None, color=NAVY, align=WD_ALIGN_PARAGRAPH.CENTER)
 for _ in range(6):
     doc.add_paragraph()
 table(None, [["Course", "Database Systems — project defense"],
@@ -346,10 +347,21 @@ p("The project shows a complete path from open raw data to an interactive applic
   "Every number on the screen can be traced back to a SQL query on the database.")
 
 doc.add_heading("Appendix. How to run", level=1)
-code("open Postgres.app and Ollama\n"
+code("git clone https://github.com/abai123123/football-ai.git && cd football-ai\n"
+     "open Postgres.app and Ollama\n"
      ".venv/bin/python app.py                      # http://localhost:5001\n"
      ".venv/bin/python -m pytest tests -v          # tests\n"
      "./share.sh                                   # optional public link")
+
+# header on every page except the title page: authors and repository
+sec.different_first_page_header_footer = True
+hdr = sec.header.paragraphs[0]
+hdr.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+hr = hdr.add_run("PitchLab · Abay, Zakir · github.com/abai123123/football-ai")
+hr.font.size = Pt(8.5)
+hr.font.color.rgb = GREY
+doc.core_properties.author = "Abay, Zakir"
+doc.core_properties.title = "PitchLab — Project report"
 
 # page numbers in the footer
 footer = sec.footer.paragraphs[0]
