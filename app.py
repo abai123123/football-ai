@@ -1,34 +1,64 @@
 import json
+import os
 import re
 import urllib.request
 
 import psycopg2
 from flask import Flask, jsonify, render_template, request
 
-# ---------- настройки ----------
+
+# ---------- settings ----------
+def load_env(path=".env"):
+    # read KEY=VALUE lines from .env into environment variables
+    full = os.path.join(os.path.dirname(os.path.abspath(__file__)), path)
+    if not os.path.exists(full):
+        return
+    with open(full, encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if line and not line.startswith("#") and "=" in line:
+                key, value = line.split("=", 1)
+                os.environ.setdefault(key.strip(), value.strip())
+
+
+load_env()
+
 DB = {
-    "host": "localhost",
-    "port": 5432,
-    "dbname": "project",
-    "user": "postgres",   # или имя пользователя Mac (команда whoami)
-    "password": "",   # '' если без пароля
+    "host": os.getenv("DB_HOST", "localhost"),
+    "port": int(os.getenv("DB_PORT", "5432")),
+    "dbname": os.getenv("DB_NAME", "football_db"),
+    "user": os.getenv("DB_USER", "postgres"),
+    "password": os.getenv("DB_PASSWORD", ""),
+    "connect_timeout": 5,
 }
-MODEL = "qwen2.5:3b"      # модель в Ollama
-OLLAMA_URL = "http://localhost:11434/api/generate"
+MODEL = os.getenv("OLLAMA_MODEL", "qwen2.5:3b")
+OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434/api/generate")
+PORT = int(os.getenv("PORT", "5001"))
 
 app = Flask(__name__)
 
 
+# ---------- database ----------
 def query(sql, params=None):
+    # run a SELECT and return rows as a list of dicts
     conn = psycopg2.connect(**DB)
-    cur = conn.cursor()
-    cur.execute(sql, params)
-    rows = cur.fetchall()
-    cols = [c[0] for c in cur.description]
-    conn.close()
-    return [dict(zip(cols, r)) for r in rows]
+    try:
+        cur = conn.cursor()
+        cur.execute(sql, params)
+        rows = cur.fetchall()
+        cols = [c[0] for c in cur.description]
+        return [dict(zip(cols, r)) for r in rows]
+    finally:
+        conn.close()
 
 
+@app.errorhandler(psycopg2.OperationalError)
+def db_unavailable(e):
+    # database is off or login is wrong
+    return jsonify({"error": "База данных недоступна: " + str(e).strip()}), 503
+
+
+# ---------- AI ----------
 def ask_llm(prompt):
     data = json.dumps({"model": MODEL, "prompt": prompt, "stream": False}).encode()
     req = urllib.request.Request(OLLAMA_URL, data=data,
@@ -38,19 +68,20 @@ def ask_llm(prompt):
 
 
 def clean_sql(text):
-    # убираем ```sql ... ``` если модель их добавила
+    # remove ```sql ... ``` if the model added it
     text = text.replace("```sql", "").replace("```", "").strip()
     return text.rstrip(";").strip()
 
 
 def is_allowed(sql):
-    # разрешаем только INSERT и DELETE в таблицах players и statistics
+    # only one INSERT or DELETE on players / statistics is allowed
     if ";" in sql:
         return False
     return re.match(r"^(INSERT\s+INTO|DELETE\s+FROM)\s+(players|statistics)\b",
                     sql, re.IGNORECASE) is not None
 
 
+# ---------- routes ----------
 @app.route("/")
 def index():
     return render_template("index.html")
@@ -72,7 +103,9 @@ def players():
 
 @app.route("/api/command", methods=["POST"])
 def command():
-    text = request.json["text"]
+    text = (request.get_json(silent=True) or {}).get("text", "").strip()
+    if not text:
+        return jsonify({"error": "Пустая команда"}), 400
 
     teams = query("SELECT team_id, name FROM teams ORDER BY team_id")
     plist = query("SELECT player_id, full_name FROM players ORDER BY player_id")
@@ -101,29 +134,34 @@ SQL:"""
     try:
         sql = clean_sql(ask_llm(prompt))
     except Exception as e:
-        return jsonify({"error": "Ollama не отвечает: " + str(e)})
+        return jsonify({"error": "Ollama не отвечает: " + str(e)}), 502
 
     if not is_allowed(sql):
-        return jsonify({"error": "Запрещенная команда: " + sql})
+        return jsonify({"error": "Запрещенная команда: " + sql}), 400
     return jsonify({"sql": sql})
 
 
 @app.route("/api/run", methods=["POST"])
 def run():
-    sql = request.json["sql"]
+    sql = (request.get_json(silent=True) or {}).get("sql", "")
     if not is_allowed(sql):
-        return jsonify({"error": "Запрещенная команда"})
+        return jsonify({"error": "Запрещенная команда"}), 400
+    conn = None
     try:
         conn = psycopg2.connect(**DB)
         cur = conn.cursor()
         cur.execute(sql)
         conn.commit()
         count = cur.rowcount
-        conn.close()
-    except Exception as e:
-        return jsonify({"error": str(e)})
+    except psycopg2.Error as e:
+        if conn:
+            conn.rollback()  # nothing is saved if the query fails
+        return jsonify({"error": str(e).strip()}), 400
+    finally:
+        if conn:
+            conn.close()
     return jsonify({"message": f"Готово, изменено строк: {count}"})
 
 
 if __name__ == "__main__":
-    app.run(port=5001, debug=True)
+    app.run(port=PORT, debug=True)
