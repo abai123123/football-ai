@@ -1,542 +1,68 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Футбольная лига</title>
-<style>
-  :root {
-    --bg: #0d1b14;
-    --panel: #14281d;
-    --panel2: #1b3326;
-    --line: #2a4a38;
-    --text: #eaf5ee;
-    --muted: #8fb3a0;
-    --green: #3ddc84;
-    --yellow: #f2c94c;
-    --red: #eb5757;
-    --gold: #f2c94c;
-    --silver: #c9d1d9;
-    --bronze: #d08a4f;
+<title>PitchLab — 3D-аналитика футбола</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚽</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<script>
+  // apply saved theme before first paint
+  try { document.documentElement.dataset.theme = localStorage.getItem("pitchlab-theme") || "dark"; } catch (e) {}
+</script>
+<script type="importmap">
+{
+  "imports": {
+    "three": "{{ url_for('static', filename='vendor/three/three.module.min.js') }}",
+    "three/addons/": "{{ url_for('static', filename='vendor/three/addons/') }}"
   }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-    background: var(--bg);
-    background-image:
-      repeating-linear-gradient(90deg, rgba(255,255,255,.015) 0 80px, transparent 80px 160px);
-    color: var(--text);
-  }
-  .wrap { max-width: 1150px; margin: 0 auto; padding: 0 16px 60px; }
-
-  /* ---------- header ---------- */
-  header { padding: 32px 0 20px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
-  .logo {
-    width: 56px; height: 56px; border-radius: 50%;
-    background: var(--green); color: var(--bg);
-    display: flex; align-items: center; justify-content: center; font-size: 30px;
-    animation: spin 8s linear infinite;
-  }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  header h1 { margin: 0; font-size: 30px; }
-  header p { margin: 4px 0 0; color: var(--muted); }
-
-  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 20px; }
-  .tile { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
-  .tile b { font-size: 30px; display: block; }
-  .tile span { color: var(--muted); font-size: 13px; }
-
-  /* ---------- AI panel ---------- */
-  .ai {
-    background: linear-gradient(135deg, #18382a, #14281d);
-    border: 1px solid var(--line); border-radius: 16px; padding: 18px; margin-bottom: 20px;
-  }
-  .ai h2 { margin: 0 0 12px; font-size: 18px; }
-  .ai-row { display: flex; gap: 10px; }
-  .ai-row input {
-    flex: 1; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--line);
-    background: var(--bg); color: var(--text); font-size: 15px; outline: none;
-  }
-  .ai-row input:focus { border-color: var(--green); }
-  button {
-    padding: 11px 18px; border-radius: 10px; border: none; cursor: pointer;
-    font-size: 15px; font-weight: 600; transition: transform .1s, opacity .2s;
-  }
-  button:active { transform: scale(.96); }
-  button:disabled { opacity: .5; cursor: default; }
-  .btn-green { background: var(--green); color: var(--bg); }
-  .btn-gray { background: var(--panel2); color: var(--text); border: 1px solid var(--line); }
-  .btn-red { background: var(--red); color: white; }
-
-  .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-  .chip {
-    background: var(--panel2); border: 1px solid var(--line); color: var(--muted);
-    padding: 6px 12px; border-radius: 999px; font-size: 13px; cursor: pointer;
-  }
-  .chip:hover { color: var(--text); border-color: var(--green); }
-
-  .thinking { display: none; align-items: center; gap: 10px; margin-top: 14px; color: var(--muted); }
-  .thinking.show { display: flex; }
-  .ball { animation: bounce .6s infinite alternate; font-size: 20px; }
-  @keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-10px); } }
-
-  .confirm { display: none; margin-top: 14px; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
-  .confirm.show { display: block; animation: fadeUp .25s; }
-  .confirm code { display: block; color: var(--green); font-size: 14px; white-space: pre-wrap; margin: 8px 0 12px; }
-
-  /* ---------- toolbar ---------- */
-  .toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
-  .toolbar input, .toolbar select {
-    padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line);
-    background: var(--panel); color: var(--text); font-size: 14px;
-  }
-  .toolbar input { flex: 1; min-width: 180px; }
-  .tabs { display: flex; gap: 4px; background: var(--panel); border-radius: 10px; padding: 4px; border: 1px solid var(--line); }
-  .tabs button { background: none; color: var(--muted); padding: 7px 14px; font-weight: 500; }
-  .tabs button.active { background: var(--panel2); color: var(--text); }
-
-  /* ---------- cards ---------- */
-  #cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
-  .card {
-    background: linear-gradient(160deg, var(--panel2), var(--panel));
-    border: 1px solid var(--line); border-radius: 16px; padding: 18px;
-    position: relative; overflow: hidden; cursor: pointer;
-    transition: transform .2s, border-color .2s, box-shadow .2s;
-    animation: fadeUp .35s both;
-  }
-  .card:hover { transform: translateY(-6px); border-color: var(--green); box-shadow: 0 12px 30px rgba(0,0,0,.4); }
-  .card.new { animation: glow 1.5s 2; }
-  @keyframes glow { 50% { box-shadow: 0 0 0 3px var(--green); } }
-  @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
-  .num { position: absolute; right: 12px; top: -6px; font-size: 80px; font-weight: 900; color: rgba(255,255,255,.05); }
-  .badge { display: inline-block; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: var(--line); color: var(--text); }
-  .badge.r1 { background: var(--gold); color: #3a2b00; }
-  .badge.r2 { background: var(--silver); color: #222; }
-  .badge.r3 { background: var(--bronze); color: #2b1600; }
-  .card h3 { margin: 12px 0 2px; font-size: 18px; }
-  .meta { color: var(--muted); font-size: 13px; }
-  .pts { font-size: 32px; font-weight: 800; margin: 12px 0 8px; }
-  .pts small { font-size: 13px; font-weight: 500; color: var(--muted); }
-  .wdl { display: flex; height: 8px; border-radius: 4px; overflow: hidden; background: var(--line); }
-  .wdl div { height: 100%; transition: width .8s; }
-  .w { background: var(--green); } .d { background: var(--yellow); } .l { background: var(--red); }
-  .legend { display: flex; gap: 12px; font-size: 12px; color: var(--muted); margin-top: 6px; }
-  .legend i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 4px; }
-  .empty { color: var(--muted); padding: 30px; text-align: center; grid-column: 1 / -1; }
-
-  /* ---------- chart ---------- */
-  .chart { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 20px; display: none; }
-  .chart.show { display: block; }
-  .row { display: flex; align-items: center; gap: 12px; margin: 10px 0; cursor: pointer; }
-  .row .name { width: 180px; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .row .track { flex: 1; background: var(--bg); border-radius: 6px; height: 26px; overflow: hidden; }
-  .row .fill {
-    height: 100%; width: 0; background: linear-gradient(90deg, #239a5a, var(--green));
-    border-radius: 6px; transition: width 1s; display: flex; align-items: center; justify-content: flex-end;
-    padding-right: 8px; font-weight: 700; color: var(--bg); font-size: 13px;
-  }
-  .row:hover .fill { filter: brightness(1.2); }
-
-  /* ---------- modal ---------- */
-  .overlay {
-    position: fixed; inset: 0; background: rgba(0,0,0,.65); backdrop-filter: blur(4px);
-    display: none; align-items: center; justify-content: center; padding: 16px; z-index: 10;
-  }
-  .overlay.show { display: flex; }
-  .modal {
-    background: var(--panel); border: 1px solid var(--line); border-radius: 20px;
-    width: 100%; max-width: 640px; max-height: 92vh; overflow-y: auto; padding: 26px; position: relative;
-    animation: pop .25s;
-  }
-  @keyframes pop { from { transform: scale(.9); opacity: 0; } to { transform: none; opacity: 1; } }
-  .x { position: absolute; right: 14px; top: 12px; background: none; color: var(--muted); font-size: 26px; padding: 4px 10px; }
-  .top { display: flex; gap: 16px; align-items: center; }
-  .avatar {
-    width: 74px; height: 74px; border-radius: 50%; flex-shrink: 0;
-    background: var(--green); color: var(--bg); font-size: 26px; font-weight: 800;
-    display: flex; align-items: center; justify-content: center;
-  }
-  .top h2 { margin: 0; }
-  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 20px 0; }
-  .stat { background: var(--bg); border-radius: 12px; padding: 12px; text-align: center; }
-  .stat b { display: block; font-size: 24px; }
-  .stat span { color: var(--muted); font-size: 12px; }
-  .mid { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; }
-  .donut {
-    width: 140px; height: 140px; border-radius: 50%; position: relative; flex-shrink: 0;
-  }
-  .donut::after {
-    content: ""; position: absolute; inset: 22px; border-radius: 50%; background: var(--panel);
-  }
-  .donut b {
-    position: absolute; inset: 0; display: flex; flex-direction: column;
-    align-items: center; justify-content: center; z-index: 1; font-size: 24px;
-  }
-  .donut b small { font-size: 11px; color: var(--muted); font-weight: 400; }
-  .info { flex: 1; min-width: 200px; }
-  .info div { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
-  .info div span:first-child { color: var(--muted); }
-  .actions { margin-top: 20px; display: flex; gap: 10px; justify-content: flex-end; }
-
-  /* ---------- toast ---------- */
-  .toast {
-    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(100px);
-    background: var(--panel2); border: 1px solid var(--line); padding: 12px 20px; border-radius: 12px;
-    transition: transform .3s; z-index: 20; max-width: 90%;
-  }
-  .toast.show { transform: translateX(-50%) translateY(0); }
-  .toast.ok { border-color: var(--green); }
-  .toast.err { border-color: var(--red); }
-
-  @media (max-width: 600px) {
-    .ai-row { flex-direction: column; }
-    .row .name { width: 110px; }
-    .stats { grid-template-columns: repeat(2, 1fr); }
-  }
-</style>
+}
+</script>
 </head>
 <body>
-<div class="wrap">
+<div class="bg-fx" aria-hidden="true"><i></i><i></i><i></i></div>
+<div id="theme-fx" aria-hidden="true"></div>
 
-  <header>
-    <div class="logo">⚽</div>
-    <div>
-      <h1>Футбольная лига</h1>
-      <p>Игроки, статистика и управление базой через AI</p>
+<header class="topbar">
+  <a class="brand" href="#/">
+    <span class="brand-ball">⚽</span>
+    <span class="brand-text">Pitch<b>Lab</b></span>
+  </a>
+  <nav class="nav" id="nav">
+    <a href="#/" data-route="home">Главная</a>
+    <a href="#/matches" data-route="matches">Матчи</a>
+    <a href="#/players" data-route="players">Игроки</a>
+    <a href="#/insights" data-route="insights">Аналитика</a>
+    <a href="#/compare" data-route="compare">Сравнение</a>
+    <a href="#/notes" data-route="notes">Заметки</a>
+  </nav>
+  <div class="topbar-right">
+    <button class="search-btn" id="search-btn" title="Поиск">🔍 <span class="brand-text">Поиск</span> <kbd>⌘K</kbd></button>
+    <select id="competition" class="pill-select" title="Турнир"></select>
+    <div class="status" id="status" title="Состояние сервисов">
+      <span class="dot" id="dot-db"></span>БД
+      <span class="dot" id="dot-ai"></span>AI
     </div>
-  </header>
-
-  <div class="tiles">
-    <div class="tile"><b id="t-players">0</b><span>Игроков</span></div>
-    <div class="tile"><b id="t-teams">0</b><span>Команд</span></div>
-    <div class="tile"><b id="t-points">0</b><span>Всего очков</span></div>
-    <div class="tile"><b id="t-leader">—</b><span>Лидер</span></div>
+    <div class="theme-picker">
+      <button class="icon-btn" id="theme-btn" aria-label="Тема оформления">🎨</button>
+      <div class="theme-menu" id="theme-menu" hidden></div>
+    </div>
+    <button class="icon-btn burger" id="burger" aria-label="Меню">☰</button>
   </div>
+  <div class="garland" aria-hidden="true"></div>
+</header>
 
-  <!-- AI -->
-  <div class="ai">
-    <h2>🤖 Команда для AI</h2>
-    <div class="ai-row">
-      <input id="text" placeholder="Напишите, что сделать с базой..." onkeydown="if(event.key==='Enter') sendCommand()">
-      <button class="btn-green" id="sendBtn" onclick="sendCommand()">Отправить</button>
-    </div>
-    <div class="chips">
-      <span class="chip" onclick="fillText(this)">добавь игрока Арман Кенжебек, нападающий, номер 19, в Кайрат</span>
-      <span class="chip" onclick="fillText(this)">добавь игрока Ерлан Абдуллаев, вратарь, номер 1, в Тобол</span>
-      <span class="chip" onclick="fillText(this)">удали игрока Макс Эбонг</span>
-    </div>
-    <div class="thinking" id="thinking"><span class="ball">⚽</span> AI думает...</div>
-    <div class="confirm" id="confirm">
-      <span class="meta">AI предлагает выполнить этот SQL:</span>
-      <code id="sql"></code>
-      <button class="btn-green" onclick="runSql()">✓ Выполнить</button>
-      <button class="btn-gray" onclick="hideConfirm()">Отмена</button>
-    </div>
-  </div>
+<main id="view" class="view"></main>
 
-  <!-- toolbar -->
-  <div class="toolbar">
-    <input id="search" placeholder="🔍 Поиск игрока..." oninput="render()">
-    <select id="team" onchange="render()"><option value="">Все команды</option></select>
-    <select id="sort" onchange="render()">
-      <option value="rank">По рангу</option>
-      <option value="points">По очкам</option>
-      <option value="name">По имени</option>
-      <option value="number">По номеру</option>
-    </select>
-    <div class="tabs">
-      <button class="active" id="tab-cards" onclick="showTab('cards')">Карточки</button>
-      <button id="tab-chart" onclick="showTab('chart')">График</button>
-    </div>
-  </div>
+<footer class="footer">
+  <span>Данные: <b>StatsBomb Open Data</b> — реальные события матчей (бесплатно для некоммерческого использования).</span>
+  <span>PostgreSQL · Flask · Three.js · Ollama</span>
+</footer>
 
-  <div id="cards"></div>
-  <div class="chart" id="chart"></div>
-</div>
-
-<!-- modal -->
-<div class="overlay" id="overlay" onclick="if(event.target===this) closeModal()">
-  <div class="modal" id="modal"></div>
-</div>
-
-<div class="toast" id="toast"></div>
-
-<script>
-var players = [];
-var currentSql = "";
-var oldIds = [];
-
-// защита от HTML в данных
-function esc(v) {
-  if (v === null || v === undefined) return "—";
-  return String(v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-}
-
-function initials(name) {
-  return name.split(" ").map(function(w) { return w[0]; }).join("").slice(0, 2).toUpperCase();
-}
-
-function games(p) {
-  return (p.wins || 0) + (p.losses || 0) + (p.draws || 0);
-}
-
-// ---------- загрузка из базы ----------
-function loadPlayers() {
-  fetch("/api/players")
-    .then(function(res) { return res.json(); })
-    .then(function(data) {
-      if (data.error) { toast(data.error, "err"); return; }
-      oldIds = players.map(function(p) { return p.player_id; });
-      players = data;
-      fillTeams();
-      updateTiles();
-      render();
-    });
-}
-
-function fillTeams() {
-  var select = document.getElementById("team");
-  var current = select.value;
-  var teams = [];
-  players.forEach(function(p) { if (p.team && teams.indexOf(p.team) === -1) teams.push(p.team); });
-  select.innerHTML = '<option value="">Все команды</option>' +
-    teams.map(function(t) { return "<option>" + esc(t) + "</option>"; }).join("");
-  select.value = current;
-}
-
-function animateNumber(id, target) {
-  var el = document.getElementById(id);
-  var start = 0;
-  var step = Math.max(1, Math.ceil(target / 30));
-  var timer = setInterval(function() {
-    start += step;
-    if (start >= target) { start = target; clearInterval(timer); }
-    el.textContent = start;
-  }, 20);
-}
-
-function updateTiles() {
-  var teams = {};
-  var total = 0;
-  var leader = null;
-  players.forEach(function(p) {
-    if (p.team) teams[p.team] = true;
-    total += p.points || 0;
-    if (p.points != null && (!leader || p.points > leader.points)) leader = p;
-  });
-  animateNumber("t-players", players.length);
-  animateNumber("t-teams", Object.keys(teams).length);
-  animateNumber("t-points", total);
-  document.getElementById("t-leader").textContent = leader ? leader.full_name.split(" ")[0] : "—";
-}
-
-// ---------- фильтр и сортировка ----------
-function getList() {
-  var search = document.getElementById("search").value.toLowerCase();
-  var team = document.getElementById("team").value;
-  var sort = document.getElementById("sort").value;
-
-  var list = players.filter(function(p) {
-    return p.full_name.toLowerCase().indexOf(search) !== -1 && (team === "" || p.team === team);
-  });
-
-  list.sort(function(a, b) {
-    if (sort === "points") return (b.points || 0) - (a.points || 0);
-    if (sort === "name") return a.full_name.localeCompare(b.full_name);
-    if (sort === "number") return (a.jersey_number || 0) - (b.jersey_number || 0);
-    return (a.rank || 999) - (b.rank || 999);
-  });
-  return list;
-}
-
-function render() {
-  var list = getList();
-  renderCards(list);
-  renderChart(list);
-}
-
-function renderCards(list) {
-  var box = document.getElementById("cards");
-  if (list.length === 0) {
-    box.innerHTML = '<div class="empty">Игроки не найдены</div>';
-    return;
-  }
-  box.innerHTML = list.map(function(p, i) {
-    var g = games(p) || 1;
-    var isNew = oldIds.length > 0 && oldIds.indexOf(p.player_id) === -1;
-    var rankClass = p.rank <= 3 ? "r" + p.rank : "";
-    return '<div class="card' + (isNew ? " new" : "") + '" style="animation-delay:' + (i * 0.05) + 's" onclick="openPlayer(' + p.player_id + ')">' +
-      '<div class="num">' + esc(p.jersey_number) + '</div>' +
-      '<span class="badge ' + rankClass + '">' + (p.rank ? "Ранг #" + p.rank : "Новый") + '</span>' +
-      '<h3>' + esc(p.full_name) + '</h3>' +
-      '<div class="meta">' + esc(p.team) + ' · ' + esc(p.position) + '</div>' +
-      '<div class="pts">' + (p.points != null ? p.points : 0) + ' <small>очков</small></div>' +
-      '<div class="wdl">' +
-        '<div class="w" style="width:' + ((p.wins || 0) / g * 100) + '%"></div>' +
-        '<div class="d" style="width:' + ((p.draws || 0) / g * 100) + '%"></div>' +
-        '<div class="l" style="width:' + ((p.losses || 0) / g * 100) + '%"></div>' +
-      '</div>' +
-      '<div class="legend">' +
-        '<span><i class="w"></i>' + (p.wins || 0) + ' В</span>' +
-        '<span><i class="d"></i>' + (p.draws || 0) + ' Н</span>' +
-        '<span><i class="l"></i>' + (p.losses || 0) + ' П</span>' +
-      '</div>' +
-    '</div>';
-  }).join("");
-}
-
-function renderChart(list) {
-  var max = 1;
-  list.forEach(function(p) { if ((p.points || 0) > max) max = p.points; });
-  var sorted = list.slice().sort(function(a, b) { return (b.points || 0) - (a.points || 0); });
-
-  var html = '<h3 style="margin-top:0">Очки игроков</h3>';
-  sorted.forEach(function(p) {
-    html += '<div class="row" onclick="openPlayer(' + p.player_id + ')">' +
-      '<div class="name">' + esc(p.full_name) + '</div>' +
-      '<div class="track"><div class="fill" data-w="' + ((p.points || 0) / max * 100) + '">' + (p.points || 0) + '</div></div>' +
-    '</div>';
-  });
-  var chart = document.getElementById("chart");
-  chart.innerHTML = html;
-
-  // анимация полосок
-  setTimeout(function() {
-    chart.querySelectorAll(".fill").forEach(function(f) { f.style.width = f.dataset.w + "%"; });
-  }, 50);
-}
-
-function showTab(name) {
-  document.getElementById("tab-cards").classList.toggle("active", name === "cards");
-  document.getElementById("tab-chart").classList.toggle("active", name === "chart");
-  document.getElementById("cards").style.display = name === "cards" ? "grid" : "none";
-  document.getElementById("chart").classList.toggle("show", name === "chart");
-  if (name === "chart") renderChart(getList());
-}
-
-// ---------- окно игрока ----------
-function openPlayer(id) {
-  var p = players.find(function(x) { return x.player_id === id; });
-  var g = games(p);
-  var w = p.wins || 0, d = p.draws || 0, l = p.losses || 0;
-  var percent = g ? Math.round(w * 100 / g) : 0;
-
-  var wDeg = g ? w / g * 360 : 0;
-  var dDeg = g ? d / g * 360 : 0;
-  var donutBg = g
-    ? "conic-gradient(var(--green) 0 " + wDeg + "deg, var(--yellow) " + wDeg + "deg " + (wDeg + dDeg) + "deg, var(--red) " + (wDeg + dDeg) + "deg 360deg)"
-    : "var(--line)";
-
-  document.getElementById("modal").innerHTML =
-    '<button class="x" onclick="closeModal()">×</button>' +
-    '<div class="top">' +
-      '<div class="avatar">' + esc(initials(p.full_name)) + '</div>' +
-      '<div><h2>' + esc(p.full_name) + '</h2>' +
-      '<div class="meta">№' + esc(p.jersey_number) + ' · ' + esc(p.position) + ' · ' + esc(p.team) + '</div></div>' +
-    '</div>' +
-    '<div class="stats">' +
-      '<div class="stat"><b>' + (p.points != null ? p.points : 0) + '</b><span>Очки</span></div>' +
-      '<div class="stat"><b>' + g + '</b><span>Игры</span></div>' +
-      '<div class="stat"><b>' + (p.rank ? "#" + p.rank : "—") + '</b><span>Ранг</span></div>' +
-      '<div class="stat"><b style="color:var(--green)">' + w + '</b><span>Победы</span></div>' +
-      '<div class="stat"><b style="color:var(--yellow)">' + d + '</b><span>Ничьи</span></div>' +
-      '<div class="stat"><b style="color:var(--red)">' + l + '</b><span>Поражения</span></div>' +
-    '</div>' +
-    '<div class="mid">' +
-      '<div class="donut" style="background:' + donutBg + '"><b>' + percent + '%<small>побед</small></b></div>' +
-      '<div class="info">' +
-        '<div><span>Дата рождения</span><span>' + esc(p.birth) + '</span></div>' +
-        '<div><span>Команда</span><span>' + esc(p.team) + '</span></div>' +
-        '<div><span>Позиция</span><span>' + esc(p.position) + '</span></div>' +
-        '<div><span>Номер</span><span>' + esc(p.jersey_number) + '</span></div>' +
-      '</div>' +
-    '</div>' +
-    '<div class="actions">' +
-      '<button class="btn-red" onclick="deleteWithAI(' + p.player_id + ')">🗑 Удалить через AI</button>' +
-      '<button class="btn-gray" onclick="closeModal()">Закрыть</button>' +
-    '</div>';
-
-  document.getElementById("overlay").classList.add("show");
-}
-
-function closeModal() {
-  document.getElementById("overlay").classList.remove("show");
-}
-
-function deleteWithAI(id) {
-  var p = players.find(function(x) { return x.player_id === id; });
-  closeModal();
-  document.getElementById("text").value = "удали игрока " + p.full_name;
-  sendCommand();
-}
-
-document.addEventListener("keydown", function(e) { if (e.key === "Escape") closeModal(); });
-
-// ---------- AI ----------
-function fillText(chip) {
-  document.getElementById("text").value = chip.textContent;
-  document.getElementById("text").focus();
-}
-
-function sendCommand() {
-  var text = document.getElementById("text").value.trim();
-  if (text === "") return;
-  hideConfirm();
-  document.getElementById("thinking").classList.add("show");
-  document.getElementById("sendBtn").disabled = true;
-
-  fetch("/api/command", {
-    method: "POST",
-    headers: {"Content-Type": "application/json"},
-    body: JSON.stringify({text: text})
-  })
-    .then(function(res) { return res.json(); })
-    .then(function(data) {
-      document.getElementById("thinking").classList.remove("show");
-      document.getElementById("sendBtn").disabled = false;
-      if (data.error) { toast(data.error, "err"); return; }
-      currentSql = data.sql;
-      document.getElementById("sql").textContent = data.sql;
-      document.getElementById("confirm").classList.add("show");
-    })
-    .catch(function() {
-      document.getElementById("thinking").classList.remove("show");
-      document.getElementById("sendBtn").disabled = false;
-      toast("Сервер не отвечает", "err");
-    });
-}
-
-function runSql() {
-  fetch("/api/run", {
-    method: "POST",
-    headers: {"Content-Type": "application/json"},
-    body: JSON.stringify({sql: currentSql})
-  })
-    .then(function(res) { return res.json(); })
-    .then(function(data) {
-      hideConfirm();
-      if (data.error) { toast(data.error, "err"); return; }
-      toast("✓ " + data.message, "ok");
-      document.getElementById("text").value = "";
-      loadPlayers();
-    });
-}
-
-function hideConfirm() {
-  document.getElementById("confirm").classList.remove("show");
-}
-
-var toastTimer;
-function toast(msg, type) {
-  var t = document.getElementById("toast");
-  t.textContent = msg;
-  t.className = "toast show " + type;
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(function() { t.className = "toast"; }, 3500);
-}
-
-loadPlayers();
-</script>
+<div id="toast" class="toast" role="status"></div>
+<script type="module" src="{{ url_for('static', filename='js/app.js') }}"></script>
 </body>
 </html>
