@@ -77,8 +77,13 @@ def is_allowed(sql):
     # only one INSERT or DELETE on players / statistics is allowed
     if ";" in sql:
         return False
-    return re.match(r"^(INSERT\s+INTO|DELETE\s+FROM)\s+(players|statistics)\b",
-                    sql, re.IGNORECASE) is not None
+    if not re.match(r"^(INSERT\s+INTO|DELETE\s+FROM)\s+(players|statistics)\b",
+                    sql, re.IGNORECASE):
+        return False
+    # DELETE without WHERE would remove every row
+    if re.match(r"^DELETE", sql, re.IGNORECASE) and not re.search(r"\bWHERE\b", sql, re.IGNORECASE):
+        return False
+    return True
 
 
 # ---------- routes ----------
