@@ -65,20 +65,22 @@ PARTS = [
          "Ошибки: неверные данные — 400, неизвестный id — 404, база недоступна — 503 и сообщение вместо падения. Если AI не отвечает, показываем отчёт по тем же данным. Сейчас Abay покажет демонстрацию."),
     ]),
     ("Part 5 · Live demonstration", "1.5 min", "Abay (Zakir — pgAdmin)", [
-        ("DO", "10", "Abay switches to the browser: http://localhost:5001 → «Разобрать финал».", "Abay переключается в браузер и открывает финал."),
+        ("DO", "10", "ABAY: Cmd+Tab to the browser — the final Argentina 3:3 France is already open on the «3D-тактика» tab.", "Abay переключается в браузер, финал уже открыт."),
         ("Abay", "10", "This is the World Cup final, Argentina against France. These are the real average positions of the players — an AVG over the events table. Now the replay, rebuilt from the events.",
          "Это финал ЧМ, Аргентина — Франция. Это реальные средние позиции игроков — AVG по таблице событий. Теперь повтор, восстановленный по событиям."),
-        ("DO", "10", "Turn on «Каналы атак», then «▶ Повтор матча» for a few seconds. Then tab «Эпизоды и ошибки» → 80' Mbappé.", "Включить «Каналы атак», затем повтор на пару секунд. Потом вкладка «Эпизоды» → 80' Мбаппе."),
+        ("DO", "10", "ABAY: switch on «Каналы атак», then «▶ Повтор матча» for ~5 seconds; then the tab «Эпизоды и ошибки» → click «80' Kylian Mbappé» → button «③ Как надо было».", "Abay включает «Каналы атак», повтор на 5 секунд, потом «Эпизоды» → 80' Мбаппе → «Как надо было»."),
         ("Abay", "10", "This is Mbappé's second goal. The attack starts when Messi loses the ball. Red rings are mistakes, and the arrows show where defenders should have moved.",
          "Это второй гол Мбаппе. Атака начинается с потери мяча Месси. Красные кольца — ошибки, стрелки — куда должны были сместиться защитники."),
-        ("DO", "10", "Tab «Заметки» → title «Weak left side», tag «Ошибка» → «Сохранить». Then press F5.", "Вкладка «Заметки» → написать заметку → «Сохранить», затем F5."),
+        ("DO", "10", "ABAY: tab «📝 Заметки» → title «Weak left side», tag «❌ Ошибка» → «Сохранить»; then F5 (reload) — the note is still there.", "Abay: вкладка «Заметки» → заголовок, метка «Ошибка» → «Сохранить», затем F5."),
+        ("DO", "10", "ZAKIR: Cmd+Tab to pgAdmin → Execute (F5) the prepared SELECT.", "Zakir переключается в pgAdmin и выполняет запрос."),
         ("Abay", "10", "Now the CRUD part. I create a note — that is an INSERT. I reload the page, and the note is still there, because it is stored in the database.",
          "Теперь CRUD. Создаю заметку — это INSERT. Обновляю страницу — заметка на месте, потому что она в базе."),
         ("Zakir", "10", "In pgAdmin I run SELECT from notes — here is the same row.",
          "В pgAdmin выполняю SELECT из notes — вот та же строка."),
-        ("DO", "10", "Abay: «Изменить» → change the text → «Сохранить»; then «Удалить» twice. Zakir: F5 in pgAdmin after each step.", "Abay изменяет и удаляет заметку, Zakir обновляет запрос в pgAdmin после каждого шага."),
+        ("DO", "10", "ABAY: Cmd+Tab back to the browser → «Изменить» → change the text → «Сохранить»; then «Удалить» → «Точно удалить?». ZAKIR: Execute in pgAdmin after each step.", "Abay изменяет и удаляет заметку (два клика «Удалить»), Zakir после каждого шага выполняет запрос в pgAdmin."),
         ("Abay", "10", "I update the note — that is an UPDATE — and now I delete it.", "Изменяю заметку — это UPDATE — и удаляю."),
         ("Zakir", "10", "And in pgAdmin the row is gone.", "А в pgAdmin строки больше нет."),
+        ("DO", "11", "ABAY: Cmd+Tab back to PowerPoint, press → to slide 11 and give the clicker to Zakir.", "Abay возвращается в PowerPoint на слайд 11 и передаёт кликер Zakir."),
     ]),
     ("Part 6 · Results and challenges", "1 min", "Zakir", [
         ("Zakir", "11", "What the data shows: green is real goals, gold is expected goals. Mbappé scored almost four goals more than his chances were worth. In the final, by shot quality, Argentina had a forty-nine percent chance to win.",
@@ -93,6 +95,28 @@ PARTS = [
          "Спасибо за внимание. Код на GitHub, мы готовы ответить на вопросы."),
     ]),
 ]
+
+SETUP = [
+    ("Abay", "Laptop connected to the projector. PowerPoint: PitchLab_Slides.pptx in slideshow mode (Play → From Beginning).",
+     "Ноутбук подключён к проектору. PowerPoint: PitchLab_Slides.pptx в режиме показа."),
+    ("Abay", "Postgres.app running; Ollama running; Terminal: `cd ~/Documents/PitchLab/football-ai && .venv/bin/python app.py`.",
+     "Запущены Postgres.app и Ollama; в Терминале запущен сайт."),
+    ("Abay", "Browser tab 1: http://localhost:5001/#/match/3869685 (the final), already loaded. Status dots БД and AI are green.",
+     "Вкладка браузера с финалом открыта заранее, точки БД и AI зелёные."),
+    ("Zakir", "pgAdmin: Servers → football_db → Query Tool with `SELECT note_id, title, tag, created_at FROM notes ORDER BY note_id DESC;` typed in (not run yet).",
+     "pgAdmin: Query Tool на football_db с готовым запросом к notes."),
+    ("Zakir", "Second screen or Zakir's laptop: GitHub repository and the code (VS Code) open — for questions like «show the query».",
+     "На втором экране или у Zakir: открыты GitHub и код в VS Code — для вопросов «покажите запрос»."),
+]
+
+SCREEN = {
+    "Part 1 · Overview": "Abay presses → for slides 1–2.",
+    "Part 2 · Architecture and technologies": "Zakir takes the clicker (or says «next slide») for slides 3–4.",
+    "Part 3 · Database design": "Abay switches slides 5–7.",
+    "Part 4 · Backend–database interaction": "Zakir switches slides 8–9.",
+    "Part 5 · Live demonstration": "Abay: Cmd+Tab to the browser and drives the site. Zakir: Cmd+Tab to pgAdmin on cue and presses F5 / Execute. At the end Abay returns to PowerPoint (Cmd+Tab) on slide 11.",
+    "Part 6 · Results and challenges": "Zakir switches slides 11–13 and stays on slide 13 for questions.",
+}
 
 TIPS = [
     "Before the defense: Postgres.app (Running), Ollama, `.venv/bin/python app.py`, browser on http://localhost:5001, pgAdmin with `SELECT * FROM notes ORDER BY note_id DESC;` ready.",
@@ -109,8 +133,12 @@ def build_md():
            "*DO* — действие на экране (не произносится). Номер — слайд.\n",
            "| Part | Time | Speaker |\n|---|---|---|"]
     out += [f"| {t} | {tm} | {sp} |" for t, tm, sp, _ in PARTS]
+    out.append("\n## Before you start — who opens what\n")
+    out.append("| Who | What to open | Что это |\n|---|---|---|")
+    out += [f"| **{w}** | {en} | {ru} |" for w, en, ru in SETUP]
     for title, tm, sp, lines in PARTS:
         out.append(f"\n## {title} — {tm} — {sp}\n")
+        out.append(f"🖥 **Screen:** {SCREEN[title]}\n")
         for who, slide, en, ru in lines:
             if who == "DO":
                 out.append(f"> 🖱 **DO (slide {slide}):** {en}  \n> _{ru}_\n")
@@ -147,12 +175,34 @@ def build_docx():
     for title, tm, sp, _ in PARTS:
         row = t.add_row().cells
         row[0].text, row[1].text, row[2].text = title, tm, sp
+    sp_ = doc.add_paragraph()
+    sp_.paragraph_format.space_before = Pt(14)
+    r_ = sp_.add_run("Before you start — who opens what")
+    r_.bold, r_.font.size, r_.font.color.rgb = True, Pt(14), RGBColor(0x0F, 0x2A, 0x4A)
+    st_ = doc.add_table(rows=1, cols=2)
+    st_.style = "Table Grid"
+    for i, v in enumerate(("Who", "What to open")):
+        st_.rows[0].cells[i].text = ""
+        st_.rows[0].cells[i].paragraphs[0].add_run(v).bold = True
+    for w, en, ru in SETUP:
+        row = st_.add_row().cells
+        row[0].text = w
+        row[1].text = ""
+        row[1].paragraphs[0].add_run(en.replace("`", ""))
+        rr_ = row[1].add_paragraph().add_run(ru)
+        rr_.italic, rr_.font.size = True, Pt(9)
+        rr_.font.color.rgb = RGBColor(0x80, 0x88, 0x96)
     for title, tm, sp, lines in PARTS:
         hp = doc.add_paragraph()
         hp.paragraph_format.space_before = Pt(16)
         hp.paragraph_format.keep_with_next = True
         hr = hp.add_run(f"{title}  ·  {tm}  ·  {sp}")
         hr.bold, hr.font.size, hr.font.color.rgb = True, Pt(14), RGBColor(0x0F, 0x2A, 0x4A)
+        scr = doc.add_paragraph()
+        scr.paragraph_format.keep_with_next = True
+        sr = scr.add_run("Screen: " + SCREEN[title])
+        sr.bold, sr.font.size = True, Pt(10)
+        sr.font.color.rgb = RGBColor(0x1D, 0x4E, 0xD8)
         for who, slide, en, ru in lines:
             para = doc.add_paragraph()
             para.paragraph_format.space_after = Pt(2)

@@ -13,7 +13,19 @@
 | Part 5 · Live demonstration | 1.5 min | Abay (Zakir — pgAdmin) |
 | Part 6 · Results and challenges | 1 min | Zakir |
 
+## Before you start — who opens what
+
+| Who | What to open | Что это |
+|---|---|---|
+| **Abay** | Laptop connected to the projector. PowerPoint: PitchLab_Slides.pptx in slideshow mode (Play → From Beginning). | Ноутбук подключён к проектору. PowerPoint: PitchLab_Slides.pptx в режиме показа. |
+| **Abay** | Postgres.app running; Ollama running; Terminal: `cd ~/Documents/PitchLab/football-ai && .venv/bin/python app.py`. | Запущены Postgres.app и Ollama; в Терминале запущен сайт. |
+| **Abay** | Browser tab 1: http://localhost:5001/#/match/3869685 (the final), already loaded. Status dots БД and AI are green. | Вкладка браузера с финалом открыта заранее, точки БД и AI зелёные. |
+| **Zakir** | pgAdmin: Servers → football_db → Query Tool with `SELECT note_id, title, tag, created_at FROM notes ORDER BY note_id DESC;` typed in (not run yet). | pgAdmin: Query Tool на football_db с готовым запросом к notes. |
+| **Zakir** | Second screen or Zakir's laptop: GitHub repository and the code (VS Code) open — for questions like «show the query». | На втором экране или у Zakir: открыты GitHub и код в VS Code — для вопросов «покажите запрос». |
+
 ## Part 1 · Overview — 1 min — Abay
+
+🖥 **Screen:** Abay presses → for slides 1–2.
 
 **Abay** · slide 1  
 Good afternoon. We are Abay and Zakir, and our project is PitchLab — a web application for 3D football analytics on real match data.  
@@ -38,6 +50,8 @@ _— Ценность в том, что всё объяснимо: каждая 
 
 ## Part 2 · Architecture and technologies — 1.5 min — Zakir
 
+🖥 **Screen:** Zakir takes the clicker (or says «next slide») for slides 3–4.
+
 **Zakir** · slide 3  
 Thank you. Our system has three layers. The frontend is a single-page application in the browser. It talks to our Flask backend through a REST API using HTTP and JSON.  
 _— Спасибо. У системы три слоя. Фронтенд — одностраничное приложение в браузере. Он общается с бэкендом на Flask через REST API по HTTP и JSON._
@@ -60,6 +74,8 @@ _— У каждого модуля одна задача: app.py — маршр
 
 
 ## Part 3 · Database design — 2 min — Abay
+
+🖥 **Screen:** Abay switches slides 5–7.
 
 **Abay** · slide 5  
 We chose PostgreSQL because our data is strongly relational: a match has two teams, players and thousands of events. We need foreign keys and CHECK constraints to keep it consistent.  
@@ -88,6 +104,8 @@ _— Схема в третьей нормальной форме: имена х
 
 ## Part 4 · Backend–database interaction — 2 min — Zakir
 
+🖥 **Screen:** Zakir switches slides 8–9.
+
 **Zakir** · slide 8  
 The backend connects with the psycopg2 driver through a connection pool. We do not use an ORM: we write SQL by hand and always pass values as parameters. That prevents SQL injection — we even have a test for it.  
 _— Бэкенд подключается через драйвер psycopg2 и пул соединений. ORM не используем: SQL пишем сами и всегда передаём значения параметрами. Это защищает от SQL-инъекций — есть даже тест на это._
@@ -111,22 +129,27 @@ _— Ошибки: неверные данные — 400, неизвестный
 
 ## Part 5 · Live demonstration — 1.5 min — Abay (Zakir — pgAdmin)
 
-> 🖱 **DO (slide 10):** Abay switches to the browser: http://localhost:5001 → «Разобрать финал».  
-> _Abay переключается в браузер и открывает финал._
+🖥 **Screen:** Abay: Cmd+Tab to the browser and drives the site. Zakir: Cmd+Tab to pgAdmin on cue and presses F5 / Execute. At the end Abay returns to PowerPoint (Cmd+Tab) on slide 11.
+
+> 🖱 **DO (slide 10):** ABAY: Cmd+Tab to the browser — the final Argentina 3:3 France is already open on the «3D-тактика» tab.  
+> _Abay переключается в браузер, финал уже открыт._
 
 **Abay** · slide 10  
 This is the World Cup final, Argentina against France. These are the real average positions of the players — an AVG over the events table. Now the replay, rebuilt from the events.  
 _— Это финал ЧМ, Аргентина — Франция. Это реальные средние позиции игроков — AVG по таблице событий. Теперь повтор, восстановленный по событиям._
 
-> 🖱 **DO (slide 10):** Turn on «Каналы атак», then «▶ Повтор матча» for a few seconds. Then tab «Эпизоды и ошибки» → 80' Mbappé.  
-> _Включить «Каналы атак», затем повтор на пару секунд. Потом вкладка «Эпизоды» → 80' Мбаппе._
+> 🖱 **DO (slide 10):** ABAY: switch on «Каналы атак», then «▶ Повтор матча» for ~5 seconds; then the tab «Эпизоды и ошибки» → click «80' Kylian Mbappé» → button «③ Как надо было».  
+> _Abay включает «Каналы атак», повтор на 5 секунд, потом «Эпизоды» → 80' Мбаппе → «Как надо было»._
 
 **Abay** · slide 10  
 This is Mbappé's second goal. The attack starts when Messi loses the ball. Red rings are mistakes, and the arrows show where defenders should have moved.  
 _— Это второй гол Мбаппе. Атака начинается с потери мяча Месси. Красные кольца — ошибки, стрелки — куда должны были сместиться защитники._
 
-> 🖱 **DO (slide 10):** Tab «Заметки» → title «Weak left side», tag «Ошибка» → «Сохранить». Then press F5.  
-> _Вкладка «Заметки» → написать заметку → «Сохранить», затем F5._
+> 🖱 **DO (slide 10):** ABAY: tab «📝 Заметки» → title «Weak left side», tag «❌ Ошибка» → «Сохранить»; then F5 (reload) — the note is still there.  
+> _Abay: вкладка «Заметки» → заголовок, метка «Ошибка» → «Сохранить», затем F5._
+
+> 🖱 **DO (slide 10):** ZAKIR: Cmd+Tab to pgAdmin → Execute (F5) the prepared SELECT.  
+> _Zakir переключается в pgAdmin и выполняет запрос._
 
 **Abay** · slide 10  
 Now the CRUD part. I create a note — that is an INSERT. I reload the page, and the note is still there, because it is stored in the database.  
@@ -136,8 +159,8 @@ _— Теперь CRUD. Создаю заметку — это INSERT. Обно�
 In pgAdmin I run SELECT from notes — here is the same row.  
 _— В pgAdmin выполняю SELECT из notes — вот та же строка._
 
-> 🖱 **DO (slide 10):** Abay: «Изменить» → change the text → «Сохранить»; then «Удалить» twice. Zakir: F5 in pgAdmin after each step.  
-> _Abay изменяет и удаляет заметку, Zakir обновляет запрос в pgAdmin после каждого шага._
+> 🖱 **DO (slide 10):** ABAY: Cmd+Tab back to the browser → «Изменить» → change the text → «Сохранить»; then «Удалить» → «Точно удалить?». ZAKIR: Execute in pgAdmin after each step.  
+> _Abay изменяет и удаляет заметку (два клика «Удалить»), Zakir после каждого шага выполняет запрос в pgAdmin._
 
 **Abay** · slide 10  
 I update the note — that is an UPDATE — and now I delete it.  
@@ -147,8 +170,13 @@ _— Изменяю заметку — это UPDATE — и удаляю._
 And in pgAdmin the row is gone.  
 _— А в pgAdmin строки больше нет._
 
+> 🖱 **DO (slide 11):** ABAY: Cmd+Tab back to PowerPoint, press → to slide 11 and give the clicker to Zakir.  
+> _Abay возвращается в PowerPoint на слайд 11 и передаёт кликер Zakir._
+
 
 ## Part 6 · Results and challenges — 1 min — Zakir
+
+🖥 **Screen:** Zakir switches slides 11–13 and stays on slide 13 for questions.
 
 **Zakir** · slide 11  
 What the data shows: green is real goals, gold is expected goals. Mbappé scored almost four goals more than his chances were worth. In the final, by shot quality, Argentina had a forty-nine percent chance to win.  
