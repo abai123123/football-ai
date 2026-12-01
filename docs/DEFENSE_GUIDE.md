@@ -21,7 +21,7 @@
 | 5. Live demonstration | 1,5 мин | 10 + браузер | **Abay** (Zakir управляет pgAdmin) |
 | 6. Results and challenges | 1 мин | 11–13 | **Zakir** |
 
-Текст для каждого слайда лежит в **заметках докладчика** в `PitchLab_Slides.pptx`.
+Дословный текст выступления по ролям — в `SPEECH_SCRIPT.md` / `PitchLab_Speech.docx`; он же кратко в **заметках докладчика** в `PitchLab_Slides.pptx`.
 
 ---
 

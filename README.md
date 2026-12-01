@@ -43,6 +43,7 @@ A local web app that analyses **real matches of the FIFA World Cup 2022**
 | Slides (PowerPoint, with speaker notes) | [docs/PitchLab_Slides.pptx](docs/PitchLab_Slides.pptx) |
 | Technical documentation | [docs/TECHNICAL.md](docs/TECHNICAL.md) |
 | Test results | [docs/TEST_RESULTS.md](docs/TEST_RESULTS.md) |
+| Speech script: who says what, word for word (English + Russian) | [docs/SPEECH_SCRIPT.md](docs/SPEECH_SCRIPT.md) · [Word](docs/PitchLab_Speech.docx) |
 | Defense guide: Q&A, demo script, request trace (Russian) | [docs/DEFENSE_GUIDE.md](docs/DEFENSE_GUIDE.md) |
 | Diagrams | [docs/img/](docs/img/) — `er-diagram`, `architecture`, `request-trace` |
 
