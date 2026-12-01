@@ -6,18 +6,18 @@
 
 ---
 
-## 1. Кто что рассказывает (заполните)
+## 1. Кто что рассказывает (предложение, можно поменять)
 
 Каждого могут спросить о **любой** части, поэтому прочитать нужно всю шпаргалку.
 
 | Часть защиты | Время | Слайды | Кто |
 |---|---|---|---|
-| 1. Overview | 1 мин | 1–2 | ______ |
-| 2. Architecture and technologies | 1,5 мин | 3–4 | ______ |
-| 3. Database design | 2 мин | 5–7 | ______ |
-| 4. Backend–database interaction | 2 мин | 8–9 | ______ |
-| 5. Live demonstration | 1,5 мин | 10 + браузер | ______ |
-| 6. Results and challenges | 1 мин | 11–13 | ______ |
+| 1. Overview | 1 мин | 1–2 | **Abay** |
+| 2. Architecture and technologies | 1,5 мин | 3–4 | **Zakir** |
+| 3. Database design | 2 мин | 5–7 | **Abay** |
+| 4. Backend–database interaction | 2 мин | 8–9 | **Zakir** |
+| 5. Live demonstration | 1,5 мин | 10 + браузер | **Abay** (Zakir управляет pgAdmin) |
+| 6. Results and challenges | 1 мин | 11–13 | **Zakir** |
 
 Текст для каждого слайда лежит в **заметках докладчика** в `PitchLab_Slides.pptx`.
 

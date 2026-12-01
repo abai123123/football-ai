@@ -139,7 +139,7 @@ text(s, 0.8, 1.2, 8, 0.5, "DATABASE PROJECT DEFENSE", size=14, bold=True, color=
 text(s, 0.8, 1.75, 8.5, 1.6, "PitchLab", size=72, bold=True, font=HEAD, color=WHITE)
 text(s, 0.8, 3.15, 8.5, 1.1, "3D football analytics on real match data", size=26, color=WHITE)
 text(s, 0.8, 4.3, 7.8, 0.9, "PostgreSQL · Flask · Three.js · local AI (Ollama)", size=16, color=RGBColor(0x9F, 0xB3, 0xC8))
-text(s, 0.8, 6.3, 8, 0.5, "Team: ____________________     December 2026", size=14, color=RGBColor(0x9F, 0xB3, 0xC8))
+text(s, 0.8, 6.3, 8, 0.5, "Abay · Zakir     December 2026", size=14, color=RGBColor(0x9F, 0xB3, 0xC8))
 for i, (v, l) in enumerate((("64", "real matches"), ("234 266", "events in PostgreSQL"), ("30 / 30", "automated tests pass"))):
     y = 1.5 + i * 1.6
     card(s, 9.3, y, 3.4, 1.35, fill=RGBColor(0x12, 0x22, 0x3D))

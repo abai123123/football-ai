@@ -147,8 +147,8 @@ p("Project report", size=13, align=WD_ALIGN_PARAGRAPH.CENTER)
 for _ in range(6):
     doc.add_paragraph()
 table(None, [["Course", "Database Systems — project defense"],
-                 ["Team", "____________________________"],
-                 ["Members", "____________________________"],
+                 ["Team", "PitchLab"],
+                 ["Members", "Abay, Zakir"],
                  ["Date", "December 2026"],
                  ["Repository", "https://github.com/<user>/football-ai"]], [4, 10])
 page_break()
