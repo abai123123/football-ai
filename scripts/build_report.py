@@ -150,7 +150,7 @@ table(None, [["Course", "Database Systems — project defense"],
                  ["Team", "PitchLab"],
                  ["Members", "Abay, Zakir"],
                  ["Date", "December 2026"],
-                 ["Repository", "https://github.com/<user>/football-ai"]], [4, 10])
+                 ["Repository", "https://github.com/abai123123/football-ai"]], [4, 10])
 page_break()
 
 # ------------------------------------------------------------------ 1

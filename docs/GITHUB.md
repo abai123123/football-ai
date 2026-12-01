@@ -21,10 +21,10 @@ GitHub не принимает обычный пароль при отправк
 
 ## 3. Отправка (в терминале, в папке проекта)
 
-Замените `ВАШ_ЛОГИН` на своё имя на GitHub:
+Замените `abai123123` на своё имя на GitHub:
 
 ```bash
-git remote add origin https://github.com/ВАШ_ЛОГИН/football-ai.git
+git remote add origin https://github.com/abai123123/football-ai.git
 ```
 
 ```bash
@@ -36,7 +36,7 @@ macOS запомнит его в связке ключей.
 
 ## 4. Проверка
 
-Откройте `https://github.com/ВАШ_ЛОГИН/football-ai` и убедитесь, что:
+Откройте `https://github.com/abai123123/football-ai` и убедитесь, что:
 - видны README, ER-диаграмма и папки `docs`, `tests`;
 - в репозитории **нет** файла `.env`;
 - в истории коммитов (кнопка «commits») видны понятные шаги.
