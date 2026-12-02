@@ -34,7 +34,7 @@
    cd football-ai && .venv/bin/python app.py
    ```
 4. Открыть http://localhost:5001: в шапке точки **БД** и **AI** должны быть зелёными.
-5. Открыть **pgAdmin**, подключиться к `football_db` и открыть Query Tool с запросом:
+5. Открыть **pgAdmin** → сервер **PitchLab (local)** → Databases → `football_db` → Query Tool → значок папки → файл `db/defense_queries.sql` (там все запросы для защиты). Для демо нужен первый:
    ```sql
    SELECT note_id, title, tag, created_at FROM notes ORDER BY note_id DESC;
    ```
